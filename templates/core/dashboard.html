@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% block title %} Dashboard | Learning management system {% endblock title %}
+{% load static %}
+
+{% block header %}
+{% endblock %}
+
+{% block content %}
+
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/">Home</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+    </ol>
+</nav>
+
+{% include 'snippets/messages.html' %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+	<h1 class="title-1">Dashboard</h1>
+</div>
+
+<!-- Summary cards — all from DB -->
+<div class="row users-count px-3">
+	<div class="col-6 col-md-4 mb-3 px-2">
+		<div class="card-count p-3">
+			<h3><i class="fas fa-user-graduate bg-light-aqua"></i></h3>
+			<div class="text-right">
+				Étudiants
+				<h2>{{ student_count }}</h2>
+			</div>
+		</div>
+	</div>
+	<div class="col-6 col-md-4 mb-3 px-2">
+		<div class="card-count p-3">
+			<h3><i class="fas fa-chalkboard-teacher bg-light-orange"></i></h3>
+			<div class="text-right">
+				Enseignants
+				<h2>{{ lecturer_count }}</h2>
+			</div>
+		</div>
+	</div>
+	<div class="col-6 col-md-4 mb-3 px-2">
+		<div class="card-count p-3">
+			<h3><i class="fas fa-user-shield bg-light-red"></i></h3>
+			<div class="text-right">
+				Administrateurs
+				<h2>{{ superuser_count }}</h2>
+			</div>
+		</div>
+	</div>
+	<div class="col-6 col-md-4 mb-3 px-2">
+		<div class="card-count p-3">
+			<h3><i class="fas fa-book bg-light-purple"></i></h3>
+			<div class="text-right">
+				Matières
+				<h2>{{ course_count }}</h2>
+			</div>
+		</div>
+	</div>
+	<div class="col-6 col-md-4 mb-3 px-2">
+		<div class="card-count p-3">
+			<h3><i class="fas fa-graduation-cap bg-light-aqua"></i></h3>
+			<div class="text-right">
+				Filières
+				<h2>{{ program_count }}</h2>
+			</div>
+		</div>
+	</div>
+	<div class="col-6 col-md-4 mb-3 px-2">
+		<div class="card-count p-3">
+			<h3><i class="fas fa-venus-mars bg-light-orange"></i></h3>
+			<div class="text-right">
+				H / F
+				<h2>{{ males_count }} / {{ females_count }}</h2>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="row px-2 mt-2">
+	<!-- Students per program -->
+	<div class="col-md-6 p-2">
+		<div class="chart-wrap">
+			<i class="fas fa-expand-alt"></i>
+			<canvas id="chart_programs"></canvas>
+		</div>
+	</div>
+	<!-- Grade distribution -->
+	<div class="col-md-6 p-2">
+		<div class="chart-wrap">
+			<i class="fas fa-expand-alt"></i>
+			<canvas id="chart_grades"></canvas>
+		</div>
+	</div>
+	<!-- Student levels -->
+	<div class="col-md-6 p-2">
+		<div class="chart-wrap">
+			<i class="fas fa-expand-alt"></i>
+			<canvas id="chart_levels"></canvas>
+		</div>
+	</div>
+	<!-- Gender -->
+	<div class="col-md-6 p-2">
+		<div class="chart-wrap">
+			<i class="fas fa-expand-alt"></i>
+			<canvas id="chart_gender"></canvas>
+		</div>
+	</div>
+</div>
+
+<br>
+<!-- Latest activity log -->
+<div class="bg-white p-3">
+	<h5 class="border-bottom pb-2">Activités récentes</h5>
+	<ul class="ps-2 small">
+		{% for log in logs %}
+		<li>{{ log.message }} <span class="text-muted">— {{ log.created_at }}</span></li>
+		{% empty %}
+		<li class="text-muted">Aucune activité récente.</li>
+		{% endfor %}
+	</ul>
+</div>
+
+{% endblock content %}
+
+{% block js %}
+<script src="{% url 'javascript-catalog' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+	$('.fa-expand-alt').click(function () {
+		if ($(this).parent('.chart-wrap').parent('.col-md-6').hasClass('expand')) {
+			$('.col-md-6.expand').removeClass('expand');
+		} else {
+			$('.col-md-6.expand')?.removeClass('expand');
+			$(this).parent('.chart-wrap').parent('.col-md-6').addClass('expand');
+		}
+	});
+
+	// ── 1. Students per program ──────────────────────────────────────
+	new Chart(document.getElementById('chart_programs'), {
+		type: 'bar',
+		data: {
+			labels: {{ program_labels|safe }},
+			datasets: [{
+				label: 'Étudiants inscrits',
+				data: {{ program_counts|safe }},
+				backgroundColor: 'rgba(86, 224, 224, 0.6)',
+				borderColor: 'rgb(86, 224, 224)',
+				borderWidth: 1,
+			}]
+		},
+		options: {
+			plugins: {
+				title: { display: true, text: 'Étudiants par filière', padding: 15 }
+			},
+			scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+		}
+	});
+
+	// ── 2. Grade distribution ────────────────────────────────────────
+	new Chart(document.getElementById('chart_grades'), {
+		type: 'bar',
+		data: {
+			labels: {{ grade_labels|safe }},
+			datasets: [{
+				label: 'Nombre de notes',
+				data: {{ grade_counts|safe }},
+				backgroundColor: [
+					'rgba(40,167,69,0.7)',   // TB  — green
+					'rgba(86,224,224,0.7)',  // B   — aqua
+					'rgba(255,193,7,0.7)',   // AB  — yellow
+					'rgba(253,174,28,0.7)',  // P   — orange
+					'rgba(220,53,69,0.7)',   // AJ  — red
+					'rgba(108,117,125,0.7)', // NG  — grey
+				],
+				borderWidth: 1,
+			}]
+		},
+		options: {
+			plugins: {
+				title: { display: true, text: 'Répartition des mentions', padding: 15 }
+			},
+			scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+		}
+	});
+
+	// ── 3. Student levels ────────────────────────────────────────────
+	new Chart(document.getElementById('chart_levels'), {
+		type: 'pie',
+		data: {
+			labels: ['Licence', 'Master'],
+			datasets: [{
+				data: [{{ bachelor_count }}, {{ master_count }}],
+				backgroundColor: ['rgb(54,162,235)', 'rgb(255,193,7)'],
+				hoverOffset: 4,
+			}]
+		},
+		options: {
+			plugins: {
+				title: { display: true, text: 'Étudiants par niveau', padding: 20 }
+			}
+		}
+	});
+
+	// ── 4. Gender ────────────────────────────────────────────────────
+	new Chart(document.getElementById('chart_gender'), {
+		type: 'pie',
+		data: {
+			labels: ['Hommes', 'Femmes'],
+			datasets: [{
+				data: [{{ males_count }}, {{ females_count }}],
+				backgroundColor: ['rgb(54,162,235)', 'rgb(255,99,132)'],
+				hoverOffset: 4,
+			}]
+		},
+		options: {
+			plugins: {
+				title: { display: true, text: 'Répartition par genre', padding: 20 }
+			}
+		}
+	});
+</script>
+{% endblock %}

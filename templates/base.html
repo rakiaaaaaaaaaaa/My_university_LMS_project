@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <title>{% block title %}MyUniversity{% endblock title %}</title>
+
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+    <link rel="shortcut icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+
+    <!-- Fontawesome icons -->
+    <link rel="stylesheet" type="text/css" href="{% static 'vendor/fontawesome-6.5.1/css/all.min.css' %}">
+
+    <!-- Bootstrap5 -->
+    <link rel="stylesheet" type="text/css" href="{% static 'vendor/bootstrap-5.3.2/css/bootstrap.min.css' %}">
+    <style>
+      :root { --bs-primary: #1e3a5f; --bs-primary-rgb: 30, 58, 95; --primary: #0d9488; --navy: #1e3a5f; --sidebar-bg: #0f172a; --sidebar-head: #1e293b; --background: #f1f5f9; }
+      body { background-color: #f1f5f9 !important; }
+      .btn-primary { background-color: #1e3a5f !important; border-color: #1e3a5f !important; }
+      .btn-primary:hover { background-color: #2c5282 !important; border-color: #2c5282 !important; }
+      #top-navbar { background: #fff !important; box-shadow: 0 1px 3px rgba(15,23,42,.08); border-bottom: 1px solid #e2e8f0; }
+      #top-navbar .nav-wrapper button { background: #1e3a5f !important; border-color: #1e3a5f !important; color: #fff !important; }
+      #side-nav { background-color: #0f172a !important; box-shadow: 4px 0 24px rgba(0,0,0,.12); }
+      #side-nav .top-side { background: #1e293b !important; border-bottom: 1px solid rgba(255,255,255,.06); }
+      #side-nav ul li a { color: #cbd5e1 !important; }
+      #side-nav ul li a:hover { color: #fff !important; background: rgba(255,255,255,.08) !important; }
+      #side-nav ul li.active a { background: #0d9488 !important; color: #fff !important; }
+      #side-nav footer { background: rgba(30,41,59,.6); border-top: 1px solid rgba(255,255,255,.06); }
+      #side-nav footer .small, #side-nav footer a { color: #94a3b8 !important; }
+      .manage-wrap { background-color: #fff !important; border-top-color: #e2e8f0; }
+      .form-title { background: linear-gradient(135deg,#1e3a5f,#2c5282) !important; border-radius: 8px 8px 0 0; }
+      .news { background: linear-gradient(135deg,#1e3a5f,#2c5282) !important; color: #fff !important; }
+      .events { background: linear-gradient(135deg,#0f766e,#0d9488) !important; color: #fff !important; }
+      .title-1 { color: #1e3a5f; }
+      .title-1::before { background: linear-gradient(90deg,#0d9488,#2c5282) !important; height: 4px !important; }
+      .card { border-color: #e2e8f0; border-radius: 8px; }
+      .table th { background-color: #1e293b !important; color: #fff !important; }
+      .chart-wrap { background-color: #fff; border: 1px solid #e2e8f0; border-radius: 12px; }
+    </style>
+    <link rel="stylesheet" type="text/css" href="{% static 'css/style.min.css' %}">
+
+    {% block header %}{% endblock %}
+</head>
+
+<body>
+    {% block sidebar %}
+        {% include 'sidebar.html' %}
+    {% endblock %}
+
+    {% block maincontent %}
+    <div id="main">
+        {% block topbar %}
+            {% include 'navbar.html' %}
+        {% endblock %}
+
+        <div class="container-fluid" id="main-content">
+            {% block content %}{% endblock content %}
+        </div>
+
+    </div>
+    {% endblock %}
+    <script type="text/javascript" src="{% static 'vendor/jquery-3.7.1/jquery-3.7.1.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'vendor/bootstrap-5.3.2/js/bootstrap.bundle.min.js' %}"></script>
+
+    <script type="text/javascript" src="{% static 'js/main.js' %}"></script>
+
+    {% block js %}
+    {% endblock js %}
+</body>
+
+</html>

@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord — Enseignant | MyUniversity{% endblock title %}
+
+{% block content %}
+
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Tableau de bord</li>
+    </ol>
+</nav>
+
+{% include 'snippets/messages.html' %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="title-1">Bonjour, {{ request.user.get_full_name }}</h1>
+    <span class="text-muted small">
+        {% if current_session %}{{ current_session }}{% endif %}
+        {% if current_semester %} — Semestre {{ current_semester }}{% endif %}
+    </span>
+</div>
+
+<!-- Summary cards -->
+<div class="row px-2 mb-4">
+    <div class="col-6 col-md-4 mb-3 px-2">
+        <div class="card-count p-3">
+            <h3><i class="fas fa-book bg-light-aqua"></i></h3>
+            <div class="text-right">
+                Matières enseignées
+                <h2>{{ courses_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 mb-3 px-2">
+        <div class="card-count p-3">
+            <h3><i class="fas fa-user-graduate bg-light-orange"></i></h3>
+            <div class="text-right">
+                Étudiants encadrés
+                <h2>{{ student_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 mb-3 px-2">
+        <div class="card-count p-3">
+            <h3><i class="fas fa-chalkboard-teacher bg-light-purple"></i></h3>
+            <div class="text-right">
+                Semestre actuel
+                <h2 class="fs-6 mt-1">{{ current_semester|default:"—" }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assigned courses with actions -->
+<div class="bg-white p-3 mb-4">
+    <h5 class="border-bottom pb-2">
+        <i class="fas fa-clipboard-list me-1 text-primary"></i>
+        Mes matières — Semestre {{ current_semester|default:"en cours" }}
+    </h5>
+
+    {% if courses %}
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Matière</th>
+                    <th>Code</th>
+                    <th>Filière</th>
+                    <th>Niveau</th>
+                    <th class="text-center">Coeff.</th>
+                    <th class="text-center">Étudiants</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><a href="{{ course.get_absolute_url }}">{{ course.title }}</a></td>
+                    <td><span class="badge bg-secondary">{{ course.code }}</span></td>
+                    <td>{{ course.program }}</td>
+                    <td>{{ course.level }}</td>
+                    <td class="text-center">{{ course.credit }}</td>
+                    <td class="text-center">
+                        <span class="badge bg-info text-dark">
+                            {{ course.taken_courses.count }}
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <a href="{% url 'add_score_for' course.id %}"
+                           class="btn btn-sm btn-primary me-1"
+                           title="Saisir les notes">
+                            <i class="fas fa-pen"></i> Notes
+                        </a>
+                        <a href="{% url 'result_sheet_pdf_view' course.id %}"
+                           class="btn btn-sm btn-outline-secondary"
+                           title="Fiche de résultats PDF"
+                           target="_blank">
+                            <i class="far fa-file-pdf"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted mt-2">
+        <i class="fas fa-info-circle me-1"></i>
+        Aucune matière attribuée pour ce semestre.
+    </p>
+    {% endif %}
+</div>
+
+<!-- Quick actions -->
+<div class="bg-white p-3">
+    <h5 class="border-bottom pb-2">
+        <i class="fas fa-bolt me-1 text-warning"></i>
+        Actions rapides
+    </h5>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <a href="{% url 'add_score' %}" class="btn btn-outline-primary btn-sm">
+            <i class="fas fa-table me-1"></i>Saisie des notes
+        </a>
+        <a href="{% url 'quiz_marking' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-check-double me-1"></i>Corrections des quiz
+        </a>
+        <a href="{% url 'user_course_list' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-book me-1"></i>Mes matières
+        </a>
+        <a href="{% url 'profile' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-user me-1"></i>Mon profil
+        </a>
+    </div>
+</div>
+
+{% endblock content %}

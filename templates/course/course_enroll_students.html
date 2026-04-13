@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% block title %}Gestion des inscriptions — {{ course }} | LMS{% endblock %}
+
+{% block content %}
+
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Accueil</a></li>
+    <li class="breadcrumb-item"><a href="{{ course.get_absolute_url }}">{{ course }}</a></li>
+    <li class="breadcrumb-item active">Gestion des inscriptions</li>
+  </ol>
+</nav>
+
+{% include 'snippets/messages.html' %}
+
+<h1 class="title-1">
+  <i class="fas fa-user-plus me-2"></i>Inscriptions — {{ course.title }}
+  <span class="badge bg-secondary fs-6 ms-2">{{ course.code }}</span>
+</h1>
+<p class="text-muted">{{ course.program }} · {{ course.level }} · {{ course.semester }} Semestre</p>
+
+<div class="row">
+
+  <!-- Left: enroll new students -->
+  <div class="col-md-7 mb-4">
+    <div class="bg-white p-3">
+      <h5 class="border-bottom pb-2">
+        <i class="fas fa-plus-circle text-primary me-1"></i>
+        Inscrire des étudiants
+      </h5>
+
+      {% if eligible_students or other_students %}
+      <form method="POST">
+        {% csrf_token %}
+
+        {% if eligible_students %}
+        <p class="small text-muted mb-1">
+          <strong>Étudiants de la même filière / niveau</strong> ({{ eligible_students.count }})
+        </p>
+        <div class="table-responsive mb-3">
+          <table class="table table-sm table-hover">
+            <thead class="table-light">
+              <tr>
+                <th><input type="checkbox" id="select_all_eligible"></th>
+                <th>Nom</th>
+                <th>Numéro</th>
+                <th>Niveau</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in eligible_students %}
+              <tr>
+                <td><input type="checkbox" name="student_ids" value="{{ s.pk }}" class="eligible-cb"></td>
+                <td>{{ s.student.get_full_name }}</td>
+                <td>{{ s.student.username }}</td>
+                <td>{{ s.level }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+
+        {% if other_students %}
+        <p class="small text-muted mb-1">
+          <strong>Autres étudiants</strong> (filière / niveau différent)
+        </p>
+        <div class="table-responsive mb-3">
+          <table class="table table-sm table-hover">
+            <thead class="table-light">
+              <tr>
+                <th><input type="checkbox" id="select_all_other"></th>
+                <th>Nom</th>
+                <th>Numéro</th>
+                <th>Filière</th>
+                <th>Niveau</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in other_students %}
+              <tr>
+                <td><input type="checkbox" name="student_ids" value="{{ s.pk }}" class="other-cb"></td>
+                <td>{{ s.student.get_full_name }}</td>
+                <td>{{ s.student.username }}</td>
+                <td>{{ s.program }}</td>
+                <td>{{ s.level }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-user-plus me-1"></i>Inscrire les étudiants sélectionnés
+        </button>
+      </form>
+
+      {% else %}
+      <p class="text-muted mt-2">
+        <i class="fas fa-check-circle text-success me-1"></i>
+        Tous les étudiants éligibles sont déjà inscrits.
+      </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Right: currently enrolled -->
+  <div class="col-md-5 mb-4">
+    <div class="bg-white p-3">
+      <h5 class="border-bottom pb-2">
+        <i class="fas fa-users text-success me-1"></i>
+        Étudiants inscrits ({{ enrolled_students.count }})
+      </h5>
+
+      {% if enrolled_students %}
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <thead class="table-light">
+            <tr>
+              <th>Nom</th>
+              <th>Note /20</th>
+              <th>Mention</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tc in enrolled_students %}
+            <tr>
+              <td>
+                <a href="{% url 'profile_single' user_id=tc.student.student.pk %}">
+                  {{ tc.student.student.get_full_name }}
+                </a>
+              </td>
+              <td>{{ tc.total|default:"—" }}</td>
+              <td>
+                {% if tc.grade %}
+                <span class="badge
+                  {% if tc.grade == 'TB' %}bg-success
+                  {% elif tc.grade == 'B' %}bg-primary
+                  {% elif tc.grade == 'AB' %}bg-info text-dark
+                  {% elif tc.grade == 'P' %}bg-warning text-dark
+                  {% elif tc.grade == 'AJ' or tc.grade == 'NG' %}bg-danger
+                  {% else %}bg-secondary{% endif %}">
+                  {{ tc.get_grade_display }}
+                </span>
+                {% else %}—{% endif %}
+              </td>
+              <td>
+                <a href="{% url 'course_unenroll_student' slug=course.slug pk=tc.student.pk %}"
+                   class="text-danger small"
+                   onclick="return confirm('Retirer {{ tc.student.student.get_full_name }} de ce cours ?')">
+                  <i class="fas fa-times"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted mt-2">Aucun étudiant inscrit pour l'instant.</p>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<!-- Quick link back + quiz link -->
+<div class="d-flex gap-2">
+  <a href="{{ course.get_absolute_url }}" class="btn btn-outline-secondary btn-sm">
+    <i class="fas fa-arrow-left me-1"></i>Retour au cours
+  </a>
+  <a href="{% url 'quiz_index' course.slug %}" class="btn btn-outline-warning btn-sm">
+    <i class="fas fa-question-circle me-1"></i>Gérer les quiz
+  </a>
+  <a href="{% url 'add_score_for' course.id %}" class="btn btn-outline-primary btn-sm">
+    <i class="fas fa-pen me-1"></i>Saisir les notes
+  </a>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script>
+  document.getElementById('select_all_eligible')?.addEventListener('change', function() {
+    document.querySelectorAll('.eligible-cb').forEach(cb => cb.checked = this.checked);
+  });
+  document.getElementById('select_all_other')?.addEventListener('change', function() {
+    document.querySelectorAll('.other-cb').forEach(cb => cb.checked = this.checked);
+  });
+</script>
+{% endblock %}

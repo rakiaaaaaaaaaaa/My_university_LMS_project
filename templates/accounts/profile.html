@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% block title %} {{ title }} | Learning management system{% endblock title %}
+
+{% load static %}
+
+
+{% block content %}
+
+{% if user.is_authenticated %}
+
+<nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/">Home</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ user.get_full_name }}</li>
+    </ol>
+</nav>
+
+{% include 'snippets/messages.html' %}
+
+<div class="row">
+
+    <div class="col-md-3 mx-auto">
+        <div class="card  p-2">
+            <div class="text-center">
+                <img src="{{ user.picture.url }}" class="w-100">
+                <ul class="px-2 list-unstyled">
+                    <li>{{ user.get_full_name|title }}</li>
+                    <li><strong>Last login: </strong>{{ user.last_login|date }}</li>
+                    <li><strong>Role: </strong>
+                        {{ user.get_user_role }}
+                    </li>
+                </ul>
+            </div>
+            <hr>
+            <a class="mb-2" href="{% url 'edit_profile' %}"><i class="fas fa-user-edit unstyled"></i>
+                <span class="mobile-hide">Edit Profile</span></a>
+            <a href="{% url 'change_password' %}"><i class="fas fa-lock unstyled"></i><span class="mobile-hide">
+                Change password</span></a>
+        </div>
+    </div>
+
+    <div class="col-md-9 mx-auto">
+        <div class="card">
+            <div class="card-body">
+                {% if user.is_student %}
+
+                {# ── Enrolled courses ── #}
+                <p class="fw-bold"><i class="fas fa-book-open me-2"></i>Mes matières inscrites</p>
+                {% if courses %}
+                <div class="table-responsive mb-2">
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Matière</th>
+                                <th>Code</th>
+                                <th class="text-center">Sem.</th>
+                                <th class="text-center">Coeff.</th>
+                                <th class="text-center">Note /20</th>
+                                <th class="text-center">Mention</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tc in courses %}
+                            <tr>
+                                <td><a href="{{ tc.get_absolute_url }}">{{ tc.course.title }}</a></td>
+                                <td>{{ tc.course.code }}</td>
+                                <td class="text-center">{{ tc.course.semester|slice:":1" }}</td>
+                                <td class="text-center">{{ tc.course.credit }}</td>
+                                <td class="text-center"><strong>{{ tc.total|default:"—" }}</strong></td>
+                                <td class="text-center">
+                                    {% if tc.grade %}
+                                    <span class="badge
+                                        {% if tc.grade == 'TB' %}bg-success
+                                        {% elif tc.grade == 'B' %}bg-primary
+                                        {% elif tc.grade == 'AB' %}bg-info text-dark
+                                        {% elif tc.grade == 'P' %}bg-warning text-dark
+                                        {% elif tc.grade == 'AJ' or tc.grade == 'NG' %}bg-danger
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ tc.get_grade_display }}
+                                    </span>
+                                    {% else %}—{% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <a href="{% url 'profile_drop_course' course_id=tc.course.pk %}"
+                                       class="text-danger small"
+                                       onclick="return confirm('Se désinscrire de {{ tc.course.title }} ?')">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted small mb-2">Aucune matière inscrite pour le moment.</p>
+                {% endif %}
+
+                {# ── Available courses ── #}
+                {% if available_courses %}
+                <p class="fw-bold mt-3"><i class="fas fa-plus-circle me-2 text-primary"></i>Matières disponibles — {{ student.program }}</p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Matière</th>
+                                <th>Code</th>
+                                <th class="text-center">Sem.</th>
+                                <th class="text-center">Coeff.</th>
+                                <th class="text-center">Type</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for course in available_courses %}
+                            <tr>
+                                <td>{{ course.title }}</td>
+                                <td>{{ course.code }}</td>
+                                <td class="text-center">{{ course.semester|slice:":1" }}</td>
+                                <td class="text-center">{{ course.credit }}</td>
+                                <td class="text-center">
+                                    {% if course.is_elective %}
+                                    <span class="badge bg-secondary">Optionnel</span>
+                                    {% else %}
+                                    <span class="badge bg-primary">Obligatoire</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <a href="{% url 'profile_enroll_course' course_id=course.pk %}"
+                                       class="btn btn-sm btn-outline-success py-0">
+                                        <i class="fas fa-plus me-1"></i>S'inscrire
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+                <hr>
+                {% endif %}
+    
+                {% if user.is_lecturer %}
+                <p class="fw-bold"><i class="fas fa-book-open"></i> My Courses</p>
+                {% if courses %}
+                <ul>
+                    {% for course in courses %}
+                    <li><a href="{{ course.get_absolute_url }}" class="text-primary">{{ course }}</a></li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-danger">No courses assigned!</div>
+                {% endif %}
+                <hr>
+                {% endif %}
+    
+                <p class="fw-bold"><i class="me-2 fas fa-user"></i>Personal Info</p>
+                <div class="dashboard-description">
+                    <p><strong>First Name:</strong> {{ user.first_name|title }}</p>
+                    <p><strong>Last Name:</strong> {{ user.last_name|title }}</p>
+                    <p><strong>ID No.:</strong> {{ user.username }}</p>
+                </div>
+                {% if user.is_student %}
+                <p class="fw-bold"><i class="me-2 fas fa-graduation-cap"></i>Informations académiques</p>
+                <div class="dashboard-description">
+                    <p><strong>Filière :</strong> {{ student.program }}</p>
+                    <p><strong>Niveau :</strong> {{ student.level }}</p>
+                </div>
+                <hr>
+                {% endif %}
+    
+                <hr>
+                <p class="fw-bold"><i class="me-2 fas fa-phone-square-alt"></i>Contact Info</p>
+                <div class="dashboard-description">
+                    <p><strong>Email:</strong> {{ user.email }}</p>
+                    <p><strong>Tel No.:</strong> {{ user.phone }}</p>
+                    <p><strong>Address/city:</strong> {{ user.address }}</p>
+                </div>
+    
+                <hr>
+                <p class="fw-bold"><i class="me-2 fa fa-calendar-day"></i>Important Dates</p>
+                <div class="dashboard-description">
+                    <p><strong>Last login:</strong> {{ user.last_login }}</p>
+                    {% if current_semester and current_session %}
+                    <p><strong>Academic Year:</strong> {{ current_semester }} Semester {{ current_session }}</p>
+                    {% endif %}
+                    <p><strong>Registered Date:</strong> {{ user.date_joined|date }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mx-auto"></div>
+
+</div>
+{% endif %}
+
+{% endblock content %}

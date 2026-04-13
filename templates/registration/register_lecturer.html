@@ -1,0 +1,95 @@
+{% extends 'registration/registration_base.html' %}
+{% block title %}Register as Lecturer | MyUniversity{% endblock title %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="blue-gradient text-light p-3 mb-5" style="background: linear-gradient(135deg, #1e3a5f, #2c5282) !important;">
+    <h1 class="lead my-0">
+      <i class="fas fa-chalkboard-teacher ms-2"></i> Register as Lecturer
+    </h1>
+  </div>
+
+  <form action="" method="POST" id="register-form">
+    {% csrf_token %}
+    <div class="row">
+      <div class="col-lg-6">
+        <h1 class="lead p-2 bg-light">Login Info</h1>
+        <div class="mb-3">
+          <label class="form-label">{{ form.username.label }}</label>
+          {{ form.username }}
+          <div id="message-wrapper"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ form.email.label }}</label>
+          {{ form.email }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ form.password1.label }}</label>
+          {{ form.password1 }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ form.password2.label }}</label>
+          {{ form.password2 }}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <h1 class="lead p-2 bg-light">Personal Info</h1>
+        <div class="mb-3">
+          <label class="form-label">{{ form.first_name.label }}</label>
+          {{ form.first_name }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ form.last_name.label }}</label>
+          {{ form.last_name }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ form.gender.label }}</label>
+          {{ form.gender }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ form.phone.label }}</label>
+          {{ form.phone }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label">{{ form.address.label }}</label>
+          {{ form.address }}
+        </div>
+      </div>
+    </div>
+
+    {% if form.errors %}
+    <div class="alert alert-danger my-2">
+      <i class="fas fa-exclamation-circle me-1"></i>
+      {% for field in form %}
+        {% for error in field.errors %}
+          <div><strong>{{ field.label }}:</strong> {{ error }}</div>
+        {% endfor %}
+      {% endfor %}
+      {% for error in form.non_field_errors %}
+        <div>{{ error }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary" id="submit-btn">
+      <i class="fas fa-user-plus me-1"></i><small>CREATE ACCOUNT</small>
+    </button>
+  </form>
+  <br>
+  <span>Already registered?</span>
+  <a href="{% url 'login' %}" class="link">Login</a>
+  &nbsp;|&nbsp;
+  <a href="{% url 'register' %}" class="link">← Back to choice</a>
+</div>
+{% endblock content %}
+
+{% block js %}
+<script>
+  document.getElementById('register-form').addEventListener('submit', function () {
+    const btn = document.getElementById('submit-btn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Creating account...';
+    btn.classList.add('disabled');
+  });
+</script>
+{% endblock %}
