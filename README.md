@@ -1,6 +1,6 @@
 # MyUniversity — Project Analysis & Functional Map
 
-> Django 4.0.8 · Python 3.8+ · SQLite · PythonAnywhere
+> Django 4.0.8 · Python 3.8+ · SQLite · Python
 
 ---
 
