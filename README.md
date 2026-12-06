@@ -1,4 +1,4 @@
-# SkyLearn — Project Analysis & Functional Map
+# MyUniversity — Project Analysis & Functional Map
 
 > Django 4.0.8 · Python 3.8+ · SQLite · PythonAnywhere
 
@@ -6,7 +6,7 @@
 
 ## What Is This Project?
 
-**SkyLearn** is a full-featured **University Learning Management System (LMS)** targeting Tunisian higher-education institutions. It digitizes the entire student academic lifecycle — from enrollment to grade transcripts — with role-based dashboards for four distinct user types.
+**MyUniversity** is a full-featured **University Learning Management System (LMS)** targeting Tunisian higher-education institutions. It digitizes the entire student academic lifecycle — from enrollment to grade transcripts — with role-based dashboards for four distinct user types.
 
 ---
 
